@@ -1,5 +1,6 @@
 [workspace]
 members = [
+    "crates/memory",
     "crates/layout",
 ]
 resolver = "2"
