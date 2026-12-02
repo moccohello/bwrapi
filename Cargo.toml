@@ -5,6 +5,7 @@ members = [
     "crates/engine",
     "crates/protocol",
     "crates/client",
+    "crates/ffi",
     "crates/game",
     "crates/casc",
 ]
