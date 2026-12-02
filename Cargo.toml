@@ -1,5 +1,7 @@
 [workspace]
-members = []
+members = [
+    "crates/layout",
+]
 resolver = "2"
 
 [workspace.package]
