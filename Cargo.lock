@@ -27,6 +27,19 @@ dependencies = [
 ]
 
 [[package]]
+name = "bwrapi-game"
+version = "1.0.0"
+dependencies = [
+ "bwrapi-casc",
+ "bwrapi-client",
+ "bwrapi-engine",
+ "bwrapi-layout",
+ "bwrapi-memory",
+ "bwrapi-protocol",
+ "windows-sys",
+]
+
+[[package]]
 name = "bwrapi-layout"
 version = "1.0.0"
 
