@@ -3,6 +3,10 @@
 version = 4
 
 [[package]]
+name = "bwrapi-casc"
+version = "1.0.0"
+
+[[package]]
 name = "bwrapi-engine"
 version = "1.0.0"
 dependencies = [
