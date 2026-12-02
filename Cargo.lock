@@ -7,6 +7,17 @@ name = "bwrapi-casc"
 version = "1.0.0"
 
 [[package]]
+name = "bwrapi-client"
+version = "1.0.0"
+dependencies = [
+ "bwrapi-engine",
+ "bwrapi-layout",
+ "bwrapi-memory",
+ "bwrapi-protocol",
+ "windows-sys",
+]
+
+[[package]]
 name = "bwrapi-engine"
 version = "1.0.0"
 dependencies = [
