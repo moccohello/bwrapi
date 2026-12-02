@@ -3,6 +3,7 @@ members = [
     "crates/memory",
     "crates/layout",
     "crates/engine",
+    "crates/protocol",
     "crates/casc",
 ]
 resolver = "2"

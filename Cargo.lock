@@ -27,6 +27,16 @@ dependencies = [
 ]
 
 [[package]]
+name = "bwrapi-protocol"
+version = "1.0.0"
+dependencies = [
+ "bwrapi-engine",
+ "bwrapi-layout",
+ "bwrapi-memory",
+ "windows-sys",
+]
+
+[[package]]
 name = "windows-sys"
 version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
