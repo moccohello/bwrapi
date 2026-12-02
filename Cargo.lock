@@ -72,6 +72,10 @@ dependencies = [
 ]
 
 [[package]]
+name = "bwrapi-xtask"
+version = "1.0.0"
+
+[[package]]
 name = "windows-sys"
 version = "0.52.0"
 source = "registry+https://github.com/rust-lang/crates.io-index"
