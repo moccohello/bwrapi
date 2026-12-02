@@ -2,6 +2,7 @@
 members = [
     "crates/memory",
     "crates/layout",
+    "crates/engine",
 ]
 resolver = "2"
 

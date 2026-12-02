@@ -3,6 +3,15 @@
 version = 4
 
 [[package]]
+name = "bwrapi-engine"
+version = "1.0.0"
+dependencies = [
+ "bwrapi-layout",
+ "bwrapi-memory",
+ "windows-sys",
+]
+
+[[package]]
 name = "bwrapi-layout"
 version = "1.0.0"
 
