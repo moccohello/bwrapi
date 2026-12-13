@@ -252,7 +252,7 @@ The package version and the C ABI version are separate. The C ABI has a `major.m
 - A minor version only adds: new functions, sources and constants, columns at the end of a table, and fields at the end of a struct that has `size`.
 - `bwrapi.native` refuses a `bwrapi.dll` of another major number when it loads it.
 
-Package 1.0.0 carries C ABI 1.0. The Python packages `bwrapi` and `bwrapi-bwapi` share one version, and `bwrapi-bwapi` requires `bwrapi` of its own version. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
+Packages 1.0.x carry C ABI 1.0. The Python packages `bwrapi` and `bwrapi-bwapi` share one version, and `bwrapi-bwapi` requires `bwrapi` of its own version. Changes are listed in [CHANGELOG.md](CHANGELOG.md).
 
 ## Build from source
 

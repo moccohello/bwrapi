@@ -2,6 +2,12 @@
 
 User-visible changes by version. The version rule (package version and C ABI `major.minor`) is in [README.md](README.md#versions).
 
+## 1.0.1
+
+Fixes, with C ABI 1.0 unchanged:
+
+- A live match that the game puts back a few frames, as rollback netcode does, goes on as the same match: its events, chat, repair and refund totals do not start over. A match put back more than 24 frames, any replay put back, a restart and a loaded save are still new matches ([Architecture](docs/ARCHITECTURE.md)).
+
 ## 1.0.0
 
 First public release, with C ABI 1.0. Supports StarCraft: Remastered 1.23.10.13515, the x64 and x86 games, on 64-bit Windows 10 and 11.

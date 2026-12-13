@@ -252,7 +252,7 @@ BWRAPI가 하지 않거나 다르게 하는 것. BWAPI 4.4 봇이 다르게 보�
 - minor 버전은 추가만 한다. 새 함수·source·상수, 표 끝의 열, `size`가 있는 구조체 끝의 필드.
 - `bwrapi.native`는 major가 다른 `bwrapi.dll`을 적재할 때 거절한다.
 
-패키지 1.0.0은 C ABI 1.0을 담는다. Python 패키지 `bwrapi`와 `bwrapi-bwapi`는 버전이 같고, `bwrapi-bwapi`는 자기와 같은 버전의 `bwrapi`를 요구한다. 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있다.
+패키지 1.0.x는 C ABI 1.0을 담는다. Python 패키지 `bwrapi`와 `bwrapi-bwapi`는 버전이 같고, `bwrapi-bwapi`는 자기와 같은 버전의 `bwrapi`를 요구한다. 바뀐 내용은 [CHANGELOG.md](CHANGELOG.md)에 있다.
 
 ## 소스에서 빌드
 

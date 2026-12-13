@@ -1,6 +1,6 @@
 """BWRAPI Python package: the binding of the C ABI 1.0 of `bwrapi.dll` (`bwrapi.native`)."""
 
-__version__ = "1.0.0"
+__version__ = "1.0.1"
 
 __all__ = ["__version__", "BwrapiError", "native"]
 

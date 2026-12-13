@@ -4,11 +4,11 @@ version = 4
 
 [[package]]
 name = "bwrapi-casc"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "bwrapi-client"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "bwrapi-engine",
  "bwrapi-layout",
@@ -19,7 +19,7 @@ dependencies = [
 
 [[package]]
 name = "bwrapi-engine"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "bwrapi-layout",
  "bwrapi-memory",
@@ -28,7 +28,7 @@ dependencies = [
 
 [[package]]
 name = "bwrapi-ffi"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "bwrapi-client",
  "bwrapi-engine",
@@ -39,7 +39,7 @@ dependencies = [
 
 [[package]]
 name = "bwrapi-game"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "bwrapi-casc",
  "bwrapi-client",
@@ -52,18 +52,18 @@ dependencies = [
 
 [[package]]
 name = "bwrapi-layout"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "bwrapi-memory"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "windows-sys",
 ]
 
 [[package]]
 name = "bwrapi-protocol"
-version = "1.0.0"
+version = "1.0.1"
 dependencies = [
  "bwrapi-engine",
  "bwrapi-layout",
@@ -73,7 +73,7 @@ dependencies = [
 
 [[package]]
 name = "bwrapi-xtask"
-version = "1.0.0"
+version = "1.0.1"
 
 [[package]]
 name = "windows-sys"
