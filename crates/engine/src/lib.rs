@@ -21,8 +21,8 @@ pub mod tables;
 
 pub use columns::{CellKind, Columns};
 pub use engine::{
-    begin_pass, depth_source, detect_layout, forget_pass_read, frame_flag, match_basis, net_link, read_dat_files, replay_paused, CommandBasis,
-    Engine, Error, Frame, InitialUnitsInput, LobbyTable, MatchBasis, NetInput, NetPeer, Pass, RenderInput, ResourceTotals, Scenario,
+    begin_pass, depth_source, detect_layout, forget_pass_read, frame_flag, match_basis, match_goes_on, net_link, read_dat_files, replay_paused,
+    CommandBasis, Engine, Error, Frame, InitialUnitsInput, LobbyTable, MatchBasis, NetInput, NetPeer, Pass, RenderInput, ResourceTotals, Scenario,
     LOBBY_RACE_SLOTS, RESOURCE_SLOTS,
 };
 pub use identity::{unit_id, unit_slot};

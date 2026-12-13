@@ -205,6 +205,16 @@ fn a_queue_of_one_type_tells_the_front_that_finished_and_the_entry_that_left() {
 }
 
 #[test]
+fn a_match_put_back_a_few_frames_does_not_restart_its_queues() {
+    let barracks = |left: u32| UnitRow { train_queue_0: MARINE, remaining_train_frames: left, ..unit(1, BARRACKS, 0) };
+    let mut detector = Detector::default();
+    run(&mut detector, &frame(1, 100, &[barracks(200)]));
+    run(&mut detector, &frame(1, 103, &[barracks(197)]));
+    assert!(run(&mut detector, &frame(1, 101, &[barracks(199)])).is_empty());
+    assert!(run(&mut detector, &frame(1, 102, &[barracks(198)])).is_empty());
+}
+
+#[test]
 fn a_match_left_with_no_end_followed_starts_the_next_one_anew() {
     let mut detector = Detector::default();
     let replay = |detector: &mut Detector, match_id: u32, game_frame: u32| {

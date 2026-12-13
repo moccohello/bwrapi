@@ -48,6 +48,18 @@ static PAGES: Mutex<Pages> = Mutex::new(Pages {
 static SITES: OnceLock<Sites> = OnceLock::new();
 /// Per BWGame player slot: repaired minerals, repaired gas, refunded minerals, refunded gas.
 static TOTALS: [[AtomicI32; 4]; RESOURCE_SLOTS] = [const { [const { AtomicI32::new(0) }; 4] }; RESOURCE_SLOTS];
+/// The totals at the last frames of the match: a match the game puts back to one of them counts on from there, as
+/// the frames it plays again write their repairs and refunds once more.
+static KEPT: Mutex<Kept> = Mutex::new(Kept { frames: [u32::MAX; KEPT_FRAMES], totals: [[[0; 4]; RESOURCE_SLOTS]; KEPT_FRAMES], next: 0 });
+const KEPT_FRAMES: usize = 32;
+
+type Totals = [[i32; 4]; RESOURCE_SLOTS];
+
+struct Kept {
+    frames: [u32; KEPT_FRAMES],
+    totals: [Totals; KEPT_FRAMES],
+    next: usize,
+}
 
 /// The pages stay known after a stop: a write that faulted before they opened still reaches the handler and runs again.
 struct Pages {
@@ -242,6 +254,49 @@ pub(crate) fn watch(module: usize, layout: &Layout, root: Option<usize>, new_mat
     pages.armed = pages.reprotect();
 }
 
+pub(crate) fn follow_frame(frame: Option<u32>, new_match: bool) {
+    let Some(frame) = frame else { return };
+    let now = std::array::from_fn(|player| TOTALS[player].each_ref().map(|total| total.load(Relaxed)));
+    if let Some(back) = crate::lock(&KEPT).follow(frame, new_match, now) {
+        for (total, value) in TOTALS.iter().flatten().zip(back.iter().flatten()) {
+            total.store(*value, Relaxed);
+        }
+    }
+}
+
+impl Kept {
+    /// Keeps the totals of `frame`, or gives those of the latest kept frame not after it when the match went back.
+    fn follow(&mut self, frame: u32, new_match: bool, now: Totals) -> Option<Totals> {
+        if new_match {
+            self.frames = [u32::MAX; KEPT_FRAMES];
+        }
+        let known = |kept: &Self, slot: usize| kept.frames[slot] != u32::MAX;
+        let mut back = None;
+        if (0..KEPT_FRAMES).any(|slot| known(self, slot) && self.frames[slot] > frame) {
+            back = (0..KEPT_FRAMES)
+                .filter(|&slot| known(self, slot) && self.frames[slot] <= frame)
+                .max_by_key(|&slot| self.frames[slot])
+                .map(|slot| self.totals[slot]);
+            for slot in 0..KEPT_FRAMES {
+                if known(self, slot) && self.frames[slot] >= frame {
+                    self.frames[slot] = u32::MAX;
+                }
+            }
+        }
+        let latest = (self.next + KEPT_FRAMES - 1) % KEPT_FRAMES;
+        let slot = if self.frames[latest] == frame {
+            latest
+        } else {
+            let slot = self.next;
+            self.next = (slot + 1) % KEPT_FRAMES;
+            slot
+        };
+        self.frames[slot] = frame;
+        self.totals[slot] = back.unwrap_or(now);
+        back
+    }
+}
+
 /// The watcher's close of pages an unrelocatable write opened: a write still running in place faults once more and opens them again.
 pub(crate) fn close_opened() {
     let mut pages = pages();
@@ -391,6 +446,26 @@ mod tests {
 
     fn watch_root(root: Option<usize>) {
         watch(0, Layout::SUPPORTED[0], root, true);
+    }
+
+    #[test]
+    fn a_match_put_back_counts_on_from_the_totals_it_had_then() {
+        let mut kept = Kept { frames: [u32::MAX; KEPT_FRAMES], totals: [[[0; 4]; RESOURCE_SLOTS]; KEPT_FRAMES], next: 0 };
+        let totals = |repaired: i32| {
+            let mut totals = [[0; 4]; RESOURCE_SLOTS];
+            totals[1][0] = repaired;
+            totals
+        };
+        for frame in 100..=110 {
+            assert_eq!(kept.follow(frame, frame == 100, totals(frame as i32)), None);
+        }
+        assert_eq!(kept.follow(110, false, totals(110)), None, "a frame that stands keeps one entry");
+        assert_eq!(kept.follow(107, false, totals(130)), Some(totals(107)));
+        assert_eq!(kept.follow(108, false, totals(108)), None);
+        assert_eq!(kept.follow(106, false, totals(140)), Some(totals(106)));
+        assert_eq!(kept.follow(90, false, totals(150)), None, "nothing kept that early");
+        assert_eq!(kept.follow(80, true, totals(0)), None, "a new match keeps nothing of the last");
+        assert_eq!(kept.follow(81, false, totals(1)), None);
     }
 
     #[test]

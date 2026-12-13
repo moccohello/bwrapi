@@ -153,9 +153,9 @@ The watch thread reads the count of sent turns at its rate and records the time 
 ### Telling matches apart
 
 - The BWGame root address is the same in every match of a process (in the menus and replays too), so it cannot tell matches apart.
-- The frame hook counts a new match on the first frame after being out of a match, on a frame whose number is smaller than the last (a restart without the menus), and on a frame whose root differs from the last. It keeps that count in the command queue block and uses it as `match_id`.
+- The frame hook counts a new match on the first frame after being out of a match, on a frame whose number is smaller than the last (a restart without the menus; in a live match only more than 24 frames smaller, as a match the game puts back a moment, as a rollback netcode does, goes on), and on a frame whose root differs from the last. It keeps that count in the command queue block and uses it as `match_id`.
 - Sessions inside the game, and sessions that opened the command queue, tell the engine that count, so they use the same `match_id`.
-- Without the DLL, a reader tells matches apart by the out-of-game state, a root change or the frame number going back.
+- Without the DLL, a reader tells matches apart by the out-of-game state, a root change or the frame number going back by the same rule.
 - The terrain table, the pool buffer, the repair and refund totals, the chat cursor and the turn time start anew in a new match.
 
 ### Publishing

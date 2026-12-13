@@ -644,7 +644,7 @@ impl Game {
         };
         let last = self.last_root.swap(root, Relaxed);
         let stopped = self.loop_stopped_before.swap(u32::MAX, AcqRel) == pass;
-        if previous != u32::MAX && frame >= previous && root == last && !stopped {
+        if previous != u32::MAX && bwrapi_engine::match_goes_on(previous, frame, self.in_replay()) && root == last && !stopped {
             return false;
         }
         let serial = self.matches.fetch_add(1, AcqRel).wrapping_add(1);
@@ -698,6 +698,7 @@ impl Game {
             crate::bwapi::on_frame(&self.engine, &self.memory, self.layout, in_match, started, self.in_replay(), self.match_serial());
         }
         crate::resources::watch(self.memory.main_module().base_address, self.layout, root, started);
+        crate::resources::follow_frame(in_match.map(|_| frame), started);
         self.watch_chat(frame);
         if frame == u32::MAX || frame == previous {
             if !unread {

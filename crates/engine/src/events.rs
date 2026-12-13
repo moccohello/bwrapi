@@ -321,6 +321,7 @@ struct PlayerKnown {
 pub struct Detector {
     match_id: Option<u32>,
     last_frame: u32,
+    stepped_back: bool,
     replay: bool,
     paused: Option<bool>,
     local_result: Option<u32>,
@@ -356,6 +357,7 @@ impl Detector {
             self.start_match(frame.match_id, replay);
         }
         let elapsed = frame.game_frame.saturating_sub(self.last_frame);
+        self.stepped_back = frame.game_frame < self.last_frame;
         self.last_frame = frame.game_frame;
         self.game(frame, mask, out);
         self.players(frame, mask, at, out);
@@ -690,9 +692,9 @@ impl Detector {
     }
 
     /// A queue that changed, or whose front started anew (its frames left went up from a running count, not from the 0
-    /// of a front that had not begun), is resolved once the frame's units are known.
+    /// of a front that had not begun, nor because the match stepped back), is resolved once the frame's units are known.
     fn queue_changes(&mut self, before: &Known, now: &Known) {
-        let restarted = before.train_left != 0 && now.train_left > before.train_left && !queue(&before.train).is_empty();
+        let restarted = !self.stepped_back && before.train_left != 0 && now.train_left > before.train_left && !queue(&before.train).is_empty();
         let became = before.unit_type != now.unit_type && queue(&before.train).first() == Some(&now.unit_type);
         if before.train != now.train || restarted || became {
             self.queues.push(Requeued { unit: *now, was: before.train, was_left: before.train_left });

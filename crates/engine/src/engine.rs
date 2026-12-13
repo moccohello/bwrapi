@@ -447,7 +447,8 @@ impl Reading {
         let Some(mut before) = game_frame(&target) else {
             return Err(unread(&target));
         };
-        note_match(&mut self.position, &mut self.state, root, before, order.inputs.match_serial);
+        let replay = target.module_u32(order.layout.scenario.is_replay) == Some(1);
+        note_match(&mut self.position, &mut self.state, root, before, replay, order.inputs.match_serial);
         let inputs = order.inputs;
         self.state.turn_watch = inputs.turn_watch;
         self.state.resource_totals = inputs.resource_totals;
@@ -474,7 +475,7 @@ impl Reading {
                 if !torn || attempt == 1 {
                     break;
                 }
-                note_match(&mut self.position, &mut self.state, root, after, order.inputs.match_serial);
+                note_match(&mut self.position, &mut self.state, root, after, replay, order.inputs.match_serial);
                 before = after;
             }
         } else {
@@ -483,7 +484,6 @@ impl Reading {
             frame.game_frame = before;
         }
 
-        let replay = target.module_u32(order.layout.scenario.is_replay) == Some(1);
         let (local_player, observing) = read::local_player_and_observing(&target);
         let local_player = local_player.unwrap_or(u8::MAX);
         frame.match_id = self.position.match_id;
@@ -496,11 +496,22 @@ impl Reading {
     }
 }
 
-/// A new match is another root, a game frame lower than the last read one, or a moved hook match counter (a process reuses one root).
-fn note_match(position: &mut Position, state: &mut State, root: usize, game_frame: u32, match_serial: Option<u32>) {
-    let went_back = position.game_frame.is_some_and(|last| game_frame < last);
+/// The most frames a live match can go back and stay the same match: a rollback netcode puts the game back a moment
+/// and plays those frames again, while a restart starts over from the first frame.
+const MATCH_STEP_BACK_FRAMES: u32 = 24;
+
+/// Whether a match last seen at `last` goes on at `frame`: a replay that goes back is built anew, a live match only
+/// when it goes back more than a moment.
+pub fn match_goes_on(last: u32, frame: u32, replay: bool) -> bool {
+    frame >= last || !replay && last - frame <= MATCH_STEP_BACK_FRAMES
+}
+
+/// A new match is another root, a game frame the match does not go on to (see [`match_goes_on`]), or a moved hook
+/// match counter (a process reuses one root).
+fn note_match(position: &mut Position, state: &mut State, root: usize, game_frame: u32, replay: bool, match_serial: Option<u32>) {
+    let stepped_off = position.game_frame.is_some_and(|last| !match_goes_on(last, game_frame, replay));
     let counted = match_serial.is_some_and(|serial| serial != position.match_id);
-    if root != position.root || went_back || counted {
+    if root != position.root || stepped_off || counted {
         position.match_id = match_serial.unwrap_or_else(|| position.match_id.wrapping_add(1));
         position.left_match();
         state.left_match();

@@ -132,7 +132,14 @@ impl ChatWatch {
         let Some(stream) = view(memory, layout) else { return };
         // A replay has no local player: every line is another player's.
         let local = stream.recording.then(|| local_player(memory, layout)).flatten();
-        let from = self.offset.filter(|offset| *offset <= stream.closed(frame)).unwrap_or(0);
+        // A match that stepped back reopens its last record: what was read of it waits until the frame passes it again,
+        // and records written anew over a shortened stream are read again.
+        let closed = stream.closed(frame);
+        let from = match self.offset {
+            Some(offset) if offset > closed && offset <= stream.used => return,
+            Some(offset) => offset.min(closed),
+            None => 0,
+        };
         let mut pushed = 0;
         self.offset = for_records(memory, &stream, frame, from, &mut self.window, |record| {
             if pushed >= LINES_PER_POLL {

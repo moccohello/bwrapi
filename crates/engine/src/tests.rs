@@ -335,6 +335,21 @@ fn a_match_that_restarts_while_a_frame_is_read_is_a_new_match() {
 }
 
 #[test]
+fn a_live_match_put_back_a_few_frames_goes_on_and_a_replay_put_back_is_a_new_match() {
+    each_layout(|layout| {
+        for (replay, frames, new) in [(0u32, [600, 600, 597, 597], false), (0, [600, 600, 570, 570], true), (1, [600, 600, 597, 597], true)] {
+            let memory = in_game(layout, 4);
+            memory.put_module(layout.scenario.is_replay, &replay.to_le_bytes());
+            let mut engine = Engine::with_memory(FrameCounter::new(&memory, layout, &frames)).unwrap();
+            let first = engine.acquire().unwrap();
+            let back = engine.acquire().unwrap();
+            assert_eq!(back.game_frame, frames[2]);
+            assert_eq!(back.match_id != first.match_id, new, "replay {replay}, {} to {}", frames[0], frames[2]);
+        }
+    });
+}
+
+#[test]
 fn a_bunker_passenger_is_loaded_and_names_the_bunker() {
     each_layout(|layout| {
         let memory = in_game(layout, 8);
