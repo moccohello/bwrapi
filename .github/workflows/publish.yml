@@ -1,0 +1,46 @@
+name: Publish to PyPI
+
+on:
+  release:
+    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Tag of a published release, such as v1.0.1
+        required: true
+
+permissions: {}
+
+jobs:
+  pypi:
+    name: Upload the wheels of the release to PyPI
+    runs-on: ubuntu-24.04
+    environment:
+      name: pypi
+      url: https://pypi.org/project/bwrapi/
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Download the wheels and SHA256SUMS of the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --dir dist \
+            --pattern '*.whl' --pattern SHA256SUMS
+
+      - name: Check the wheels against SHA256SUMS and the tag's version
+        working-directory: dist
+        env:
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
+        run: |
+          version="${TAG#v}"
+          grep -E '\.whl$' SHA256SUMS | sha256sum --check --strict
+          ls bwrapi-"$version"-*.whl bwrapi_bwapi-"$version"-*.whl
+          rm SHA256SUMS
+
+      - uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
