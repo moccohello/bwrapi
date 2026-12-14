@@ -98,7 +98,7 @@ Python 형 표 `bwrapi_bwapi/_type_data.py`와 `crates/ffi/src/type_numbers.rs`(
 - **Windows**: `cargo xtask build`, `test`, `package`를 돌리고 `build\dist`의 파일을 아티팩트 `packages`로 올린다.
 - **릴리스**(태그일 때만): 아래를 보라.
 
-`.github/workflows/publish.yml`은 GitHub release가 게시될 때 돈다. release의 휠을 받아 그 `SHA256SUMS`와 태그 버전에 맞는지 확인하고, PyPI trusted publisher(GitHub environment `pypi`, API 토큰 없음)로 PyPI에 올린다. release 게시는 태그 커밋의 워크플로 파일로 돌므로, `publish.yml`이 생기기 전에 만든 태그는 release를 게시한 뒤 `main`에서 그 태그를 넣어 워크플로를 직접 실행한다(Actions → Publish to PyPI → Run workflow).
+`.github/workflows/publish.yml`은 GitHub release가 게시될 때 돈다. release의 휠과 NuGet 패키지를 받아 그 `SHA256SUMS`와 태그 버전에 맞는지 확인하고, trusted publishing(GitHub environment `pypi`와 `nuget`, API 키 없음)으로 휠은 PyPI에, `BwrApi.Client`와 그 기호 패키지는 nuget.org에 올린다. 이미 올라간 버전은 건너뛴다. release 게시는 태그 커밋의 워크플로 파일로 돌므로, `publish.yml`이 생기기 전에 만든 태그는 release를 게시한 뒤 `main`에서 그 태그를 넣어 워크플로를 직접 실행한다(Actions → Publish packages → Run workflow).
 
 ## 릴리스
 
@@ -106,5 +106,4 @@ Python 형 표 `bwrapi_bwapi/_type_data.py`와 `crates/ffi/src/type_numbers.rs`(
 2. **변경 기록.** `CHANGELOG.md`의 `Unreleased` 제목을 그 버전으로 바꾼다.
 3. Windows에서 **시험과 패키징**: `cargo xtask test`, 이어서 `cargo xtask package`. 그러면 `build\dist`에 `bwrapi-<version>-py3-none-win_amd64.whl`, `bwrapi_bwapi-<version>-py3-none-win_amd64.whl`, `BwrApi.Client.<version>.nupkg`와 그 `.snupkg`, `bwrapi-windows.zip`, `bwrapi-bwapi-windows.zip`이 있다.
 4. **실제 게임.** StarCraft: Remastered를 켜고, 깨끗한 환경에서 패키지된 파일로 x64 게임과 x86 게임에서 빠른 시작을 돌린다: `bwrapi`만으로 핵심의 [빠른 시작](README.ko.md#빠른-시작)을, `bwrapi-bwapi`로 BWAPI 봇의 [빠른 시작](bwapi/README.ko.md#빠른-시작)을.
-5. 릴리스 커밋에 **태그** `v<version>`을 달고 태그를 push한다. CI의 `release` 작업이 Windows에서 패키지를 빌드하고, 태그 버전의 휠이나 NuGet 패키지가 없으면(어떤 파일의 버전이 틀렸다는 뜻) 실패하며, zip, 휠, NuGet 패키지를 붙인 초안 GitHub release를 만든다. 초안을 확인하고 게시한다. 게시하면 `publish.yml`이 release의 휠 둘을 PyPI에 올린다.
-6. **NuGet.** CI는 거기에 게시하지 않는다. release에서 `BwrApi.Client.<version>.nupkg`와 그 `.snupkg`를 받아 `dotnet nuget push BwrApi.Client.<version>.nupkg --source https://api.nuget.org/v3/index.json --api-key <key>`로 올린다. 옆의 `.snupkg`는 함께 올라간다.
+5. 릴리스 커밋에 **태그** `v<version>`을 달고 태그를 push한다. CI의 `release` 작업이 Windows에서 패키지를 빌드하고, 태그 버전의 휠이나 NuGet 패키지가 없으면(어떤 파일의 버전이 틀렸다는 뜻) 실패하며, zip, 휠, NuGet 패키지를 붙인 초안 GitHub release를 만든다. 초안을 확인하고 게시한다. 게시하면 `publish.yml`이 휠 둘은 PyPI에, NuGet 패키지는 nuget.org에 올린다.
